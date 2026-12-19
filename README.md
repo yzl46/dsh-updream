@@ -2,23 +2,27 @@
 
 > [English](./README.en.md) | 简体中文
 
-> 把 [Updream](https://www.updream.cn/) 全模态创作平台接入 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai)，让模型能直接调用 `updream` 命令完成创作；同时为 DSH 带来一个实时显示积分余额与消耗的「Updream 娘」桌宠挂件。
+> 一个面向 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai) 的**多平台积分聚合 + 全模态创作**插件：既把 [Updream](https://www.updream.cn/) 的图片 / 视频 / 文本 / 语音 / 音乐生成交给模型调用，也把 Updream、DeepSeek、豆包 / 火山方舟、任意 CLI 或 HTTP 服务的余额统一收进右下角的「Updream 娘」桌宠挂件。**接入新平台不用改代码，改配置即可。**
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![version](https://img.shields.io/badge/version-0.2.0-green.svg)](./package.json)
 [![platform](https://img.shields.io/badge/platform-DSH%20%3E%3D0.2.0--rc.1%20%3C0.3.0-lightgrey.svg)](./package.json)
 
-一个插件，三件事：
+一个插件，四件事：
 
-1. **工具**——向模型暴露 `updream` 命令，图片 / 视频 / 文本 / 语音 / 音乐生成，以及项目、画布、素材管理，输出稳定 JSON。
+1. **全模态创作**——向模型暴露 `updream` 命令，图片 / 视频 / 文本 / 语音 / 音乐生成，以及项目、画布、素材管理，输出稳定 JSON。
 2. **技能**——自动注册 `updream-cli` 技能，让模型知道每个子命令怎么用、有哪些坑（幂等键、超时、计费等）。
-3. **挂件**——浏览器右下角的 Updream 娘桌宠，展示各平台积分余额、最近消耗，生成完成后自动弹出「-N 积分」气泡。
+3. **多平台积分聚合**——**不止 Updream**：内置 Updream、DeepSeek、豆包（火山方舟）等 provider，任何 CLI 或 HTTP 余额接口都能挂进来，挂件同时显示各平台余额、今日已用与最近消耗。
+4. **桌宠挂件**——浏览器右下角的 Updream 娘，生成完成后自动弹出「-N 积分」气泡，可拖拽、可播放音效 / 歌单 / MV / 歌词。
+
+> **能力边界**：生成工具当前对接 Updream CLI；多平台 provider 负责**余额查询与消耗展示**。两者分工明确—— Updream 负责"创作"，provider 体系负责"看清各平台还有多少额度"。
 
 ---
 
 ## 目录
 
 - [特性一览](#特性一览)
+- [支持的平台](#支持的平台)
 - [快速开始](#快速开始)
   - [1. 安装插件](#1-安装插件)
   - [2. 安装 Updream CLI](#2-安装-updream-cli)
@@ -53,6 +57,42 @@
 | ⚙️ 面板内配置 | 登录、一键安装 CLI、默认模型与参数、单次积分上限、无价格表策略 |
 | 🔌 可插拔平台 | `cli` / `http` / `deepseekAccount` / `command` 四种 provider，改配置即可接入 |
 | 🔐 凭据安全 | Key 存 DSH credentials 服务，不落文件、不进对话与日志；路由信任栅栏 fail-closed |
+
+---
+
+## 支持的平台
+
+这个插件**不是只能接 Updream**。挂件背后的 provider 体系是通用的：任何「能查到余额」的服务——不管是命令行、HTTP 接口还是 DSH 自带账号——都能作为一个平台接进来，在挂件里统一显示余额和消耗。
+
+### 开箱即用的 provider
+
+`cordis.patch.yml` 默认内置以下平台（后三个默认关闭，填好凭据后开启即可）：
+
+| 平台 | id | kind | 余额来源 | 默认 |
+|---|---|---|---|---|
+| **Updream** | `updream` | `cli` | `updream auth status` 的积分余额 | ✅ 开启 |
+| **DeepSeek** | `deepseek` | `deepseekAccount` | DSH 自带账号服务 | ⚪ 关闭 |
+| **豆包 / Seed（火山方舟）** | `seed-ark` | `http` | 火山方舟配额接口 | ⚪ 关闭 |
+| **OtherCLI**（示例） | `othercli` | `cli` | 任意输出 JSON 的 CLI | ⚪ 关闭 |
+
+### 四种接入方式
+
+| kind | 适合什么 | 怎么取余额 |
+|---|---|---|
+| `cli` | 任何带余额查询命令的官方 CLI | 跑一条命令，把 stdout 当 JSON，按 `creditsPath` 取值 |
+| `command` | 同 `cli`，只是名字更直白 | 同上 |
+| `http` | 自建网关、厂商公开的余额 / 配额 API | 打 HTTP 接口，按 `creditsPath` 取值，Bearer 可用凭据引用 |
+| `deepseekAccount` | DSH 自带的账号服务 | 走 `ctx.deepseekAccount.getBalance()` |
+
+### 接入新平台只需三步
+
+1. 在 `cordis.patch.yml` 的 `config.providers` 里加一项，填入 `id`、`kind`、余额来源和 `creditsPath`；
+2. 凭据用**引用名**（如 `SEED_ARK_API_KEY`），明文只存进 DSH credentials 服务；
+3. 把 `enabled` 设为 `true`。
+
+无需改一行代码。完整示例见下方 [接入其它平台（无需改代码）](#接入其它平台无需改代码)。
+
+> 提示：`seed-ark` 的 URL 与 `creditsPath` 是按火山方舟接口结构写的**示例**，尚未实测；接入任何平台前请按厂商最新文档核对字段路径。
 
 ---
 
