@@ -1,5 +1,7 @@
 # dsh-updream
 
+> [English](./README.en.md) | 简体中文
+
 > 把 [Updream](https://www.updream.cn/) 全模态创作平台接入 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai)，让模型能直接调用 `updream` 命令完成创作；同时为 DSH 带来一个实时显示积分余额与消耗的「Updream 娘」桌宠挂件。
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -282,6 +284,8 @@ python build_prices.py
 # 重抠桌宠贴纸（需 Python + numpy/scipy/PIL；源图从命令行传入）
 python cut_pet.py <源图路径>
 ```
+
+GitHub Actions 会在 Node 20 和 22 上自动跑这两套测试。版本变更见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 
