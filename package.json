@@ -1,0 +1,50 @@
+{
+  "name": "dsh-updream",
+  "version": "0.2.0",
+  "description": "Updream 全模态创作接入：图片/视频/文本/语音/音乐生成、项目与画布管理；并带多平台积分挂件（Updream 娘桌宠、生成完成显示消耗）、设置面板内登录、provider 可插拔接入任意平台。",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "README.md",
+    "skills"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "updream",
+    "credits",
+    "widget",
+    "balance",
+    "multimodal",
+    "image",
+    "video",
+    "music"
+  ],
+  "license": "MIT"
+}

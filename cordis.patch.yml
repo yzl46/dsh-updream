@@ -1,0 +1,70 @@
+# dsh-updream bundle patch.
+#
+# executable : Updream CLI 路径；留空则回退到 PATH 里的 updream。
+# selected   : 右下角挂件默认显示哪个平台的余额（provider id）。
+# providers  : 可选。**接入新平台不需要改代码，在这里加一项即可**，kind 支持：
+#   cli            跑命令，stdout 当 JSON，按 creditsPath 取余额
+#   command        cli 的别名
+#   http           打 HTTP 接口，按 creditsPath 取余额
+#   deepseekAccount 走 DSH 自带的账号服务
+#
+# 例：加一个自建网关
+#   providers:
+#     - id: mygateway
+#       label: 我的网关
+#       kind: http
+#       url: http://127.0.0.1:8787/credits
+#       creditsPath: data.balance
+#       unit: 积分
+#
+# 例：加一个别的 CLI（输出 JSON 里有 remaining 字段）
+#   providers:
+#     - id: othercli
+#       label: OtherCLI
+#       kind: cli
+#       command: [othercli, account, status]
+#       creditsPath: data.remaining
+- insert:
+    - id: updream
+      name: 'dsh-updream'
+      config:
+        # 留空则回退到 PATH 里的 updream；要指定绝对路径可在此填写
+        executable: ''
+        defaultTimeoutMs: 600000
+        selected: updream
+        providers:
+          - id: updream
+            label: Updream
+            kind: cli
+            command: ['updream', 'auth', 'status']
+            creditsPath: data.credits.balance_credits
+            membershipPath: data.credits.membership
+            todayPath: data.credits.today_credits
+            unit: 积分
+            timeoutMs: 60000
+          - id: deepseek
+            label: DeepSeek
+            kind: deepseekAccount
+            unit: 元
+            enabled: false
+          # ── 其他平台示例（默认关，填好 Key 再 enabled: true）──
+          # http 直连：seed/豆包 走火山方舟 Ark 的余额接口，Bearer 用凭据引用
+          - id: seed-ark
+            label: Seed (火山方舟)
+            kind: http
+            url: https://ark.cn-beijing.volces.com/api/v3/quota
+            headers:
+              Authorization: 'Bearer {key}'
+              $key: SEED_ARK_API_KEY   # 凭据引用名；面板登录或 credentials.set 存入
+            creditsPath: data.total
+            unit: 元
+            enabled: false
+          # cli：任何「跑一条命令、stdout 是 JSON、含余额字段」的官方 CLI 都能接
+          - id: othercli
+            label: OtherCLI
+            kind: cli
+            command: [othercli, account, status]
+            apiKeyEnv: OTHERCLI_API_KEY
+            creditsPath: data.remaining
+            unit: 积分
+            enabled: false

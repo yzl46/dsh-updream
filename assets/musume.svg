@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 132" width="120" height="132" role="img" aria-label="Updream 娘">
+  <defs>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="0.55" stop-color="#B06BFF"/>
+      <stop offset="1" stop-color="#FF8FD1"/>
+    </linearGradient>
+    <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7E3FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE9A8" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD86B"/>
+      <stop offset="1" stop-color="#FF9F43"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 地面阴影 -->
+  <ellipse cx="60" cy="126" rx="26" ry="4.5" fill="#2B2350" opacity="0.16"/>
+
+  <!-- 后发 -->
+  <path d="M60 20c-19 0-30 13-30 30 0 15 4 28 8 40 3 9 6 14 9 16 4 3 9 3 13 2 4-1 8-1 12 0 4 1 9 1 13-2 3-2 6-7 9-16 4-12 8-25 8-40 0-17-11-30-30-30z" fill="url(#hair)"/>
+
+  <!-- 身体：连衣裙 -->
+  <path d="M60 66c-8 0-13 4-15 9l-5 23c-1 5 2 8 7 8h26c5 0 8-3 7-8l-5-23c-2-5-7-9-15-9z" fill="url(#dress)" stroke="#CFC6FF" stroke-width="1.2"/>
+  <!-- 领结 -->
+  <path d="M60 70l-6-4v8l6-2 6 2v-8z" fill="#FF7BC0"/>
+
+  <!-- 手臂 -->
+  <path d="M46 78c-4 3-6 8-7 13" fill="none" stroke="#FFE0CE" stroke-width="6" stroke-linecap="round"/>
+  <path d="M74 78c4 3 6 8 7 13" fill="none" stroke="#FFE0CE" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 脸 -->
+  <ellipse cx="60" cy="52" rx="19" ry="18" fill="#FFE7D8"/>
+
+  <!-- 前发（刘海） -->
+  <path d="M41 44c1-14 9-22 19-22s18 8 19 22c-3-4-6-6-9-7-1 5-3 8-6 10-1-6-2-9-4-11-3 4-7 7-11 8-3 1-5 0-8 0z" fill="url(#hair)"/>
+  <!-- 呆毛 -->
+  <path d="M60 22c2-7 8-9 11-13-4 0-6 1-8 3 0-3 1-5 3-7-6 2-9 8-9 13z" fill="#7C5CFF"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="52" cy="54" rx="4.6" ry="5.4" fill="#3A2B6B"/>
+  <ellipse cx="68" cy="54" rx="4.6" ry="5.4" fill="#3A2B6B"/>
+  <circle cx="53.6" cy="52.2" r="1.7" fill="#FFFFFF"/>
+  <circle cx="69.6" cy="52.2" r="1.7" fill="#FFFFFF"/>
+  <circle cx="50.8" cy="56.4" r="0.9" fill="#B06BFF"/>
+  <circle cx="66.8" cy="56.4" r="0.9" fill="#B06BFF"/>
+  <!-- 腮红 -->
+  <ellipse cx="45" cy="60" rx="3.4" ry="2" fill="#FFAFBF" opacity="0.65"/>
+  <ellipse cx="75" cy="60" rx="3.4" ry="2" fill="#FFAFBF" opacity="0.65"/>
+  <!-- 笑嘴 -->
+  <path d="M57 62c1.6 2 4.4 2 6 0" fill="none" stroke="#C4576F" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- 发饰：小星星 -->
+  <path d="M79 34l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z" fill="url(#star)"/>
+
+  <!-- 手里的小星芒（全模态创作意象） -->
+  <circle cx="88" cy="94" r="14" fill="url(#glow)"/>
+  <path d="M88 84l2.6 6.4 6.9.5-5.3 4.5 1.6 6.8-5.8-3.7-5.8 3.7 1.7-6.8-5.3-4.5 6.9-.5z" fill="url(#star)"/>
+
+  <!-- 腿与鞋 -->
+  <path d="M53 106v9" stroke="#FFE0CE" stroke-width="7" stroke-linecap="round"/>
+  <path d="M67 106v9" stroke="#FFE0CE" stroke-width="7" stroke-linecap="round"/>
+  <path d="M50 118h8v4h-8z" fill="#5B4B9E" rx="2"/>
+  <path d="M64 118h8v4h-8z" fill="#5B4B9E" rx="2"/>
+</svg>
