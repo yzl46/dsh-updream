@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支/concurrency 组内只跑最新一次，避免重复推送堆积
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # 测试里 officialUrl()/installCli 依赖 Windows 平台行为（测试断言 Windows exe 名称），
+    # 因此固定在 windows-latest 运行；测试本身不联网、不装真实 CLI、不写真实用户目录。
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run unit tests
+        run: node test.mjs
+
+      - name: Run end-to-end tests
+        run: node test-e2e.mjs
