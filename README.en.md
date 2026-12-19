@@ -2,23 +2,27 @@
 
 > English | [简体中文](./README.md)
 
-> Connect the [Updream](https://www.updream.cn/) all-modality creation platform to [DeepSeek Harness (DSH)](https://github.com/deepseek-ai), letting the model call `updream` commands directly for creation. It also brings a live "Updream Musume" desktop-pet widget showing credit balance and spending to DSH.
+> A **multi-platform credit aggregator + all-modality creation** plugin for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai): it lets the model call [Updream](https://www.updream.cn/) for image / video / text / voice / music generation, **and** unifies balances from Updream, DeepSeek, Doubao / Volcengine Ark, or any CLI / HTTP service into one "Updream Musume" desktop-pet widget. **Adding a platform needs no code changes — just config.**
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![version](https://img.shields.io/badge/version-0.2.0-green.svg)](./package.json)
 [![platform](https://img.shields.io/badge/platform-DSH%20%3E%3D0.2.0--rc.1%20%3C0.3.0-lightgrey.svg)](./package.json)
 
-One plugin, three jobs:
+One plugin, four jobs:
 
-1. **Tools** — expose the `updream` command to the model: image / video / text / voice / music generation plus project, canvas and asset management, with stable JSON output.
+1. **All-modality creation** — expose the `updream` command to the model: image / video / text / voice / music generation plus project, canvas and asset management, with stable JSON output.
 2. **Skill** — auto-register the `updream-cli` skill so the model knows how to use each subcommand and what pitfalls to avoid (idempotency keys, timeouts, billing, etc.).
-3. **Widget** — an Updream Musume desktop pet in the browser's bottom-right corner showing multi-platform credit balances and recent spending, with a "-N credits" bubble after each generation.
+3. **Multi-platform credit aggregation** — **not just Updream**: providers for Updream, DeepSeek and Doubao (Volcengine Ark) are built in, and any CLI or HTTP balance endpoint can be added, so the widget shows all platform balances, today's usage and recent spending together.
+4. **Desktop pet** — the Updream Musume widget pops a "-N credits" bubble after each generation, is draggable, and can play sounds / playlists / MV / lyrics.
+
+> **Scope note**: the generation tool targets the Updream CLI; multi-platform providers handle **balance queries and spending display**. The division is clear — Updream "creates", the provider system "shows how much credit you have left everywhere".
 
 ---
 
 ## Contents
 
 - [Features](#features)
+- [Supported platforms](#supported-platforms)
 - [Quick Start](#quick-start)
   - [1. Install the plugin](#1-install-the-plugin)
   - [2. Install the Updream CLI](#2-install-the-updream-cli)
@@ -53,6 +57,42 @@ One plugin, three jobs:
 | ⚙️ In-panel config | Login, one-click CLI install, default model & parameters, per-call credit limit, no-price policy |
 | 🔌 Pluggable providers | Four kinds — `cli` / `http` / `deepseekAccount` / `command` — add a platform by editing config |
 | 🔐 Credential safety | Key stored in DSH credentials service, never on disk / in chat / in logs; fail-closed route guard |
+
+---
+
+## Supported platforms
+
+This plugin is **not limited to Updream**. The provider system behind the widget is generic: any service whose balance you can query — a command line, an HTTP endpoint or DSH's own account service — can be added as a platform and shown together in the widget.
+
+### Built-in providers
+
+`cordis.patch.yml` ships with these platforms (the last three are disabled by default; enable them after filling in credentials):
+
+| Platform | id | kind | Balance source | Default |
+|---|---|---|---|---|
+| **Updream** | `updream` | `cli` | credit balance from `updream auth status` | ✅ on |
+| **DeepSeek** | `deepseek` | `deepseekAccount` | DSH's built-in account service | ⚪ off |
+| **Doubao / Seed (Volcengine Ark)** | `seed-ark` | `http` | Volcengine Ark quota API | ⚪ off |
+| **OtherCLI** (example) | `othercli` | `cli` | any CLI that outputs JSON | ⚪ off |
+
+### Four ways to connect
+
+| kind | Best for | How balance is read |
+|---|---|---|
+| `cli` | any official CLI with a balance command | run a command, treat stdout as JSON, read `creditsPath` |
+| `command` | same as `cli`, just a clearer name | same as above |
+| `http` | self-hosted gateways, vendors' public balance / quota APIs | call an HTTP endpoint, read `creditsPath`, Bearer via credential reference |
+| `deepseekAccount` | DSH's built-in account service | `ctx.deepseekAccount.getBalance()` |
+
+### Add a platform in three steps
+
+1. Add an entry under `config.providers` in `cordis.patch.yml` with `id`, `kind`, the balance source and `creditsPath`;
+2. Use a **credential reference name** (e.g. `SEED_ARK_API_KEY`) — plaintext goes only into the DSH credentials service;
+3. Set `enabled: true`.
+
+No code changes needed. Full examples are in [Connect other platforms (no code changes)](#connect-other-platforms-no-code-changes) below.
+
+> Note: the `seed-ark` URL and `creditsPath` are **example** structures based on Volcengine Ark's API and have not been verified — check the vendor's latest docs before connecting any platform.
 
 ---
 
